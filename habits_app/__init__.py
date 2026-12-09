@@ -1,5 +1,6 @@
 from flask import Flask
 
+from .auth import auth_bp
 from .config import config_by_name
 from .extensions import db, migrate
 from .routes import main_bp
@@ -14,5 +15,6 @@ def create_app(config_name="development"):
     from . import models  # noqa: F401
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
 
     return app
