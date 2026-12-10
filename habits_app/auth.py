@@ -1,6 +1,9 @@
-from flask import Blueprint, jsonify, request
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy.exc import IntegrityError
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import User
@@ -57,3 +60,33 @@ def register():
         return error(409, "email_taken", "That email is already registered.")
 
     return jsonify({"id": user.id, "email": user.email}), 201
+
+
+@auth_bp.post("/login")
+def login():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error(400, "validation_error", "Request body must be a JSON object.")
+
+    email = data.get("email")
+    password = data.get("password")
+    if not isinstance(email, str) or not email.strip():
+        return error(400, "validation_error", "Email and password are required.")
+    if not isinstance(password, str) or not password:
+        return error(400, "validation_error", "Email and password are required.")
+
+    user = User.query.filter_by(email=email.strip().lower()).first()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return error(401, "invalid_credentials", "Invalid email or password")
+
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user.id),
+        "role": "user",
+        "iat": now,
+        "exp": now + timedelta(seconds=current_app.config["JWT_EXPIRES_SECONDS"]),
+    }
+    token = jwt.encode(
+        payload, current_app.config["JWT_SECRET_KEY"], algorithm="HS256"
+    )
+    return jsonify({"token": token}), 200
