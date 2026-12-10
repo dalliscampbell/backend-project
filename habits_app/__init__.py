@@ -10,6 +10,9 @@ def create_app(config_name="development"):
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
 
+    if not app.config.get("JWT_SECRET_KEY"):
+        raise RuntimeError("JWT_SECRET is not set. Add it to your .env file.")
+
     db.init_app(app)
     migrate.init_app(app, db)
     from . import models  # noqa: F401
