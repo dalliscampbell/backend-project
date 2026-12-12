@@ -1,6 +1,7 @@
 from flask import Flask
 
 from .auth import auth_bp
+from .cli import set_role
 from .config import config_by_name
 from .extensions import db, migrate
 from .routes import main_bp
@@ -19,5 +20,6 @@ def create_app(config_name="development"):
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.cli.add_command(set_role)
 
     return app
