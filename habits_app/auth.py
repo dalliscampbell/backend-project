@@ -135,3 +135,42 @@ def profile():
             "created_at": user.created_at.isoformat(),
         }
     ), 200
+
+
+@auth_bp.patch("/profile")
+@login_required
+def update_profile():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error(400, "validation_error", "Request body must be a JSON object.")
+
+    if set(data) - {"email"}:
+        return error(400, "validation_error", "Only email can be updated.")
+    if "email" not in data:
+        return error(400, "validation_error", "Provide an email to update.")
+
+    email = data["email"]
+    if not isinstance(email, str):
+        return error(400, "validation_error", "A valid email is required.")
+    email = email.strip().lower()
+    if not is_valid_email(email):
+        return error(400, "validation_error", "A valid email is required.")
+
+    user = g.current_user
+    if email != user.email:
+        if User.query.filter_by(email=email).first():
+            return error(409, "email_taken", "That email is already registered.")
+        user.email = email
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            return error(409, "email_taken", "That email is already registered.")
+
+    return jsonify(
+        {
+            "id": user.id,
+            "email": user.email,
+            "created_at": user.created_at.isoformat(),
+        }
+    ), 200
