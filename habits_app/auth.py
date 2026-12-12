@@ -174,3 +174,11 @@ def update_profile():
             "created_at": user.created_at.isoformat(),
         }
     ), 200
+
+
+@auth_bp.get("/admin/ping")
+@login_required
+def admin_ping():
+    if g.current_user.role != "admin":
+        return error(403, "forbidden", "Admin access required.")
+    return jsonify({"status": "ok", "admin": g.current_user.email}), 200
