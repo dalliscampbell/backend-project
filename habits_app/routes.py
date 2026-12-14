@@ -60,3 +60,18 @@ def list_habits():
             for h in habits
         ]
     ), 200
+
+
+@main_bp.get("/habits/<int:habit_id>")
+@login_required
+def get_habit(habit_id):
+    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    if habit is None:
+        return error(404, "not_found", "Habit not found.")
+    return jsonify(
+        {
+            "id": habit.id,
+            "name": habit.name,
+            "created_at": habit.created_at.isoformat(),
+        }
+    ), 200
