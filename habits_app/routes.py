@@ -106,3 +106,15 @@ def update_habit(habit_id):
             "created_at": habit.created_at.isoformat(),
         }
     ), 200
+
+
+@main_bp.delete("/habits/<int:habit_id>")
+@login_required
+def delete_habit(habit_id):
+    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    if habit is None:
+        return error(404, "not_found", "Habit not found.")
+
+    db.session.delete(habit)
+    db.session.commit()
+    return "", 204
