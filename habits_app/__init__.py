@@ -1,6 +1,6 @@
 from flask import Flask
 
-from .auth import auth_bp
+from .auth import auth_bp, error
 from .cli import set_role
 from .config import config_by_name
 from .extensions import db, migrate
@@ -21,5 +21,9 @@ def create_app(config_name="development"):
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.cli.add_command(set_role)
+
+    @app.errorhandler(404)
+    def handle_not_found(e):
+        return error(404, "not_found", "Not found.")
 
     return app
