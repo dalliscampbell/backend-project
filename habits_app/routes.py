@@ -42,23 +42,58 @@ def create_habit():
     ), 201
 
 
+def parse_positive_int(name, default, maximum=None):
+    """Read a positive integer query parameter.
+
+    Returns (value, None) on success or (None, error_response) on bad input.
+    """
+    raw = request.args.get(name)
+    if raw is None:
+        return default, None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None, error(400, "validation_error", f"{name} must be a positive integer.")
+    if value < 1:
+        return None, error(400, "validation_error", f"{name} must be a positive integer.")
+    if maximum is not None and value > maximum:
+        return None, error(400, "validation_error", f"{name} must be at most {maximum}.")
+    return value, None
+
+
 @main_bp.get("/habits")
 @login_required
 def list_habits():
+    page, err = parse_positive_int("page", 1)
+    if err:
+        return err
+    per_page, err = parse_positive_int("per_page", 10, maximum=50)
+    if err:
+        return err
+
+    query = Habit.query.filter_by(user_id=g.current_user.id)
+    total = query.count()
     habits = (
-        Habit.query.filter_by(user_id=g.current_user.id)
-        .order_by(Habit.created_at.desc(), Habit.id.desc())
+        query.order_by(Habit.created_at.desc(), Habit.id.desc())
+        .limit(per_page)
+        .offset((page - 1) * per_page)
         .all()
     )
     return jsonify(
-        [
-            {
-                "id": h.id,
-                "name": h.name,
-                "created_at": h.created_at.isoformat(),
-            }
-            for h in habits
-        ]
+        {
+            "items": [
+                {
+                    "id": h.id,
+                    "name": h.name,
+                    "created_at": h.created_at.isoformat(),
+                }
+                for h in habits
+            ],
+            "page": page,
+            "per_page": per_page,
+            "total": total,
+            "pages": -(-total // per_page),
+        }
     ), 200
 
 
