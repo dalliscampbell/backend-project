@@ -1,6 +1,7 @@
 from flask import Blueprint, g, jsonify, request
 
-from .auth import error, login_required
+from .auth import login_required
+from .errors import error
 from .extensions import db
 from .models import Habit
 

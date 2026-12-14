@@ -1,9 +1,10 @@
 from flask import Flask
 from werkzeug.exceptions import HTTPException
 
-from .auth import auth_bp, error
+from .auth import auth_bp
 from .cli import set_role
 from .config import config_by_name
+from .errors import error
 from .extensions import db, migrate
 from .routes import main_bp
 

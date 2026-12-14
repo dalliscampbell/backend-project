@@ -6,6 +6,7 @@ from flask import Blueprint, current_app, g, jsonify, request
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from .errors import error
 from .extensions import db
 from .models import User
 
@@ -14,10 +15,6 @@ auth_bp = Blueprint("auth", __name__)
 EMAIL_MAX = 255
 PASSWORD_MIN = 8
 PASSWORD_MAX = 128
-
-
-def error(status, code, message):
-    return jsonify({"code": code, "message": message}), status
 
 
 def is_valid_email(email):
