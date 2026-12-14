@@ -21,6 +21,12 @@ class User(db.Model):
         default=lambda: datetime.now(timezone.utc),
     )
 
+    habits = db.relationship(
+        "Habit",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
 
 class Habit(db.Model):
     __tablename__ = "habits"
@@ -38,3 +44,5 @@ class Habit(db.Model):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+
+    user = db.relationship("User", back_populates="habits")
