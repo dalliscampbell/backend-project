@@ -1,4 +1,5 @@
 from flask import Flask
+from werkzeug.exceptions import HTTPException
 
 from .auth import auth_bp, error
 from .cli import set_role
@@ -25,5 +26,18 @@ def create_app(config_name="development"):
     @app.errorhandler(404)
     def handle_not_found(e):
         return error(404, "not_found", "Not found.")
+
+    @app.errorhandler(405)
+    def handle_method_not_allowed(e):
+        response, status = error(405, "method_not_allowed", "Method not allowed.")
+        response.headers["Allow"] = ", ".join(e.valid_methods or [])
+        return response, status
+
+    @app.errorhandler(Exception)
+    def handle_unexpected(e):
+        if isinstance(e, HTTPException):
+            return error(e.code, "http_error", e.description)
+        app.logger.exception("Unhandled error")
+        return error(500, "internal_error", "Internal server error.")
 
     return app
