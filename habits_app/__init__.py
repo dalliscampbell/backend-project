@@ -6,6 +6,7 @@ from .cli import set_role
 from .config import config_by_name
 from .errors import error
 from .extensions import db, migrate
+from .habits import habits_bp
 from .routes import main_bp
 
 
@@ -21,6 +22,7 @@ def create_app(config_name="development"):
     from . import models  # noqa: F401
 
     app.register_blueprint(main_bp)
+    app.register_blueprint(habits_bp)
     app.register_blueprint(auth_bp)
     app.cli.add_command(set_role)
 
