@@ -40,3 +40,23 @@ def create_habit():
             "created_at": habit.created_at.isoformat(),
         }
     ), 201
+
+
+@main_bp.get("/habits")
+@login_required
+def list_habits():
+    habits = (
+        Habit.query.filter_by(user_id=g.current_user.id)
+        .order_by(Habit.created_at.desc(), Habit.id.desc())
+        .all()
+    )
+    return jsonify(
+        [
+            {
+                "id": h.id,
+                "name": h.name,
+                "created_at": h.created_at.isoformat(),
+            }
+            for h in habits
+        ]
+    ), 200
