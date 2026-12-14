@@ -62,10 +62,19 @@ def list_habits():
     ), 200
 
 
+def get_owned_habit(habit_id):
+    """Return the current user's habit with this id, or None.
+
+    Ownership is enforced here and only here: a habit that belongs to someone
+    else looks exactly like a habit that does not exist.
+    """
+    return Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+
+
 @main_bp.get("/habits/<int:habit_id>")
 @login_required
 def get_habit(habit_id):
-    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    habit = get_owned_habit(habit_id)
     if habit is None:
         return error(404, "not_found", "Habit not found.")
     return jsonify(
@@ -80,7 +89,7 @@ def get_habit(habit_id):
 @main_bp.patch("/habits/<int:habit_id>")
 @login_required
 def update_habit(habit_id):
-    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    habit = get_owned_habit(habit_id)
     if habit is None:
         return error(404, "not_found", "Habit not found.")
 
@@ -111,7 +120,7 @@ def update_habit(habit_id):
 @main_bp.delete("/habits/<int:habit_id>")
 @login_required
 def delete_habit(habit_id):
-    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    habit = get_owned_habit(habit_id)
     if habit is None:
         return error(404, "not_found", "Habit not found.")
 
