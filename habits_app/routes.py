@@ -75,3 +75,34 @@ def get_habit(habit_id):
             "created_at": habit.created_at.isoformat(),
         }
     ), 200
+
+
+@main_bp.patch("/habits/<int:habit_id>")
+@login_required
+def update_habit(habit_id):
+    habit = Habit.query.filter_by(id=habit_id, user_id=g.current_user.id).first()
+    if habit is None:
+        return error(404, "not_found", "Habit not found.")
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error(400, "validation_error", "Request body must be a JSON object.")
+    if set(data) - {"name"}:
+        return error(400, "validation_error", "Only name can be provided.")
+
+    name = data.get("name")
+    if not isinstance(name, str):
+        return error(400, "validation_error", "Name is required.")
+    name = name.strip()
+    if not (1 <= len(name) <= 100):
+        return error(400, "validation_error", "Name must be 1 to 100 characters.")
+
+    habit.name = name
+    db.session.commit()
+    return jsonify(
+        {
+            "id": habit.id,
+            "name": habit.name,
+            "created_at": habit.created_at.isoformat(),
+        }
+    ), 200
