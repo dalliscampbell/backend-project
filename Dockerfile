@@ -7,4 +7,4 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 EXPOSE 8000
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "habits_app:create_app('production')"]
+CMD ["sh", "-c", "exec gunicorn -b 0.0.0.0:${PORT:-8000} \"habits_app:create_app('production')\""]

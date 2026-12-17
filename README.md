@@ -46,10 +46,7 @@ This starts the API and a Postgres database with one command.
 ```bash
 git clone https://github.com/dalliscampbell/backend-project.git
 cd backend-project
-git checkout unit-10-postgres
 ```
-
-The Compose setup lives on `unit-10-postgres` until it is merged into `main`.
 
 ### 2. Create your `.env`
 
