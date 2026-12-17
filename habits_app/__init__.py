@@ -16,6 +16,8 @@ def create_app(config_name="development"):
 
     if not app.config.get("JWT_SECRET_KEY"):
         raise RuntimeError("JWT_SECRET is not set. Add it to your .env file.")
+    if app.config["JWT_SECRET_KEY"] == "change-me-in-real-.env":
+        raise RuntimeError("JWT_SECRET is still the placeholder. Set a real secret in .env.")
 
     db.init_app(app)
     migrate.init_app(app, db)
