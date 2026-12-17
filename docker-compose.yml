@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    image: habits-app:v3
+    ports:
+      - "8000:8000"
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/habits.db
+    volumes:
+      - habits-data:/data
+
+volumes:
+  habits-data:
+    external: true
+    name: habits-data
