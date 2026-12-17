@@ -2,7 +2,7 @@
 
 A Flask backend that helps busy students track daily habits and stay consistent.
 
-**Status:** project setup only. The only endpoint so far is `GET /health`.
+**Status:** register, login, profile, an admin-only route and full CRUD for habits (owner-only, paginated) are built. Completions are planned.
 
 ## Setup (macOS/Linux)
 
